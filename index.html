@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YTD Learning | Elektrik Dağıtım Şebekesi Karar Destek Sistemi</title>
+  <style>
+    :root{
+      --bg1:#071524; --bg2:#0b1f35;
+      --card:rgba(255,255,255,.06);
+      --stroke:rgba(255,255,255,.10);
+      --text:#eaf2ff; --muted:rgba(234,242,255,.70);
+      --gold:#ffb100; --good:#28d17c; --bad:#ff4d6d;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 18% 18%, rgba(42,163,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,177,0,.14), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 50px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:14px;padding:14px 16px;border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border-radius:18px; box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:260px}
+    .logo{
+      width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.10);
+      display:grid;place-items:center;overflow:hidden;border:1px solid var(--stroke);
+    }
+    .logo img{width:100%;height:100%;object-fit:cover}
+    .brand h1{font-size:15px;margin:0}
+    .brand .sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .pill{
+      font-size:12px;padding:7px 10px;border-radius:999px;border:1px solid var(--stroke);
+      background:rgba(0,0,0,.15); color:var(--muted)
+    }
+    .pill.good{color:#bfffe1;border-color:rgba(40,209,124,.35);background:rgba(40,209,124,.10)}
+    .btn{
+      appearance:none;border:1px solid var(--stroke); color:var(--text);
+      background:rgba(255,255,255,.08); padding:8px 12px;border-radius:12px;
+      cursor:pointer; box-shadow:0 8px 18px rgba(0,0,0,.20);
+      font-weight:600; font-size:12px;
+    }
+    .btn.primary{border-color:rgba(255,177,0,.35); background:rgba(255,177,0,.18)}
+    .grid{margin-top:18px;display:grid;grid-template-columns: 260px 1fr;gap:16px}
+    .side, .panel{
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius:18px; box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .side{padding:14px}
+    .menuTitle{font-size:12px;color:var(--muted);margin:4px 0 10px 2px}
+    .navbtn{
+      width:100%;display:flex;align-items:center;justify-content:space-between;
+      padding:10px 10px;border-radius:14px;border:1px solid transparent;
+      background:transparent;color:var(--text);cursor:pointer;font-weight:800;font-size:13px;
+      margin-bottom:8px;
+    }
+    .navbtn .count{font-size:12px;color:var(--muted)}
+    .navbtn.active{
+      background:linear-gradient(90deg, rgba(255,177,0,.22), rgba(42,163,255,.10));
+      border-color:rgba(255,177,0,.25);
+    }
+    .panel{padding:16px}
+    .panel h2{margin:0 0 6px 0;font-size:16px}
+    .panel .hint{margin:0 0 12px 0;color:var(--muted);font-size:12px}
+    .cards{display:grid;grid-template-columns: repeat(4, minmax(0,1fr));gap:10px;margin-bottom:14px}
+    .card{
+      padding:12px;border-radius:16px;border:1px solid var(--stroke);
+      background:rgba(0,0,0,.14);
+    }
+    .card .label{font-size:12px;color:var(--muted)}
+    .card .value{font-size:20px;font-weight:900;margin-top:6px}
+    .tableWrap{border:1px solid var(--stroke);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.14)}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;white-space:nowrap}
+    th{color:rgba(234,242,255,.78);font-size:11px}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid var(--stroke);font-weight:900;font-size:11px;color:var(--muted)}
+    .tag.bad{color:#ffd1d9;border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.08)}
+    .tag.good{color:#c9ffe7;border-color:rgba(40,209,124,.35);background:rgba(40,209,124,.08)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .field{
+      flex:1;min-width:240px;border:1px solid var(--stroke);
+      border-radius:14px;padding:10px;background:rgba(0,0,0,.12)
+    }
+    .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+    .field input, .field select{width:100%;border:none;outline:none;background:transparent;color:var(--text);font-weight:800;font-size:13px}
+    .rightBox{
+      width:320px;min-width:280px;border:1px solid var(--stroke);
+      border-radius:16px;padding:12px;background:rgba(0,0,0,.14)
+    }
+    .kv{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;margin-top:8px}
+    .kv div{color:var(--muted)} .kv b{color:var(--text)}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:12px 0}
+    .hidden{display:none !important}
+    .linkbtn{
+      appearance:none;border:1px solid rgba(42,163,255,.35);
+      background:rgba(42,163,255,.10); color:var(--text);
+      padding:6px 10px;border-radius:999px; cursor:pointer;font-weight:900;font-size:11px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .rightBox{width:100%}
+      .cards{grid-template-columns:repeat(2, minmax(0,1fr))}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"><img src="/static/logo.png" alt="YTD" onerror="this.style.display='none'"></div>
+        <div>
+          <h1>YTD Learning | Elektrik Dağıtım Şebekesi Karar Destek Sistemi</h1>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnReload">Veriyi Yenile</button>
+        <button class="btn primary" id="btnOptimize">Optimizasyonu Çalıştır</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="side">
+        <div class="menuTitle">MENÜ</div>
+        <button class="navbtn active" data-view="dashboard"><span>Genel Bakış</span><span class="count" id="cntAllMenu">2548</span></button>
+        <button class="navbtn" data-view="list"><span>Varlık Listesi</span><span class="count" id="cntListMenu">2548</span></button>
+        <button class="navbtn" data-view="profile"><span>Varlık Profili</span><span class="count" id="cntSelectedMenu">—</span></button>
+
+        <div class="divider"></div>
+        <div style="color:var(--muted);font-size:12px;line-height:1.35">
+          Ekip tarafından geliştirilen karar destek yaklaşımının arayüz prototipi.
+          Skorlar AHP ağırlıklarıyla hesaplanır; optimizasyon bütçe kısıtı altında öneri üretir.
+        </div>
+      </div>
+
+      <div class="panel" id="view-dashboard">
+        <h2>Şebeke Özeti</h2>
+        <p class="hint">Hedef 2550 varlık üzerinden hızlı metrikler ve öncelikli liste.</p>
+
+        <div class="cards">
+          <div class="card"><div class="label">Toplam Varlık (hedef)</div><div class="value" id="totalExpected">2548</div></div>
+          <div class="card"><div class="label">Yüklenen</div><div class="value" id="totalLoaded">—</div></div>
+          <div class="card"><div class="label">Kritik Varlık</div><div class="value" id="kritikCount">—</div></div>
+          <div class="card"><div class="label">Ortalama Skor</div><div class="value" id="avgScore">—</div></div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Top listede göster (maks)</label>
+            <select id="dashTopN"><option>10</option><option selected>20</option><option>50</option></select>
+          </div>
+          <div class="field">
+            <label>Sıralama</label>
+            <select id="dashSort">
+              <option value="score_desc" selected>Skor (yüksek → düşük)</option>
+              <option value="cost_asc">Maliyet (düşük → yüksek)</option>
+              <option value="saidi_asc">SAIDI (düşük → yüksek)</option>
+              <option value="saifi_asc">SAIFI (düşük → yüksek)</option>
+            </select>
+          </div>
+
+          <div class="rightBox">
+            <div class="row" style="justify-content:space-between">
+              <b>Optimizasyon</b>
+              <span class="tag" id="optTag">hazır değil</span>
+            </div>
+
+            <div class="field" style="min-width:unset;margin-top:10px">
+              <label>Bütçe</label>
+              <input id="budgetInput" type="number" min="0" step="1" value="60"/>
+            </div>
+            <div class="field" style="min-width:unset;margin-top:10px">
+              <label>Sonuç sayısı (max)</label>
+              <select id="maxCountInput"><option>5</option><option>10</option><option selected>20</option><option>30</option></select>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="kv"><div>Seçili ID</div><b id="selId">—</b></div>
+            <div class="kv"><div>Seçili skor</div><b id="selScore">—</b></div>
+            <div class="kv"><div>Seçili maliyet</div><b id="selCost">—</b></div>
+            <div class="kv"><div>Kritik mi?</div><b id="selKritik">—</b></div>
+
+            <div class="divider"></div>
+            <button class="btn primary" style="width:100%" id="btnOptimize2">Optimizasyonu Çalıştır</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="tableWrap">
+          <table>
+
+            <thead>
+  <tr>
+    <th>#</th>
+    <th>Şebeke Unsuru</th>
+    <th>Grup</th>
+    <th>SAIDI</th>
+    <th>SAIFI</th>
+    <th>Maliyet</th>
+    <th>Kritik</th>
+  </tr>
+</thead>
+
+            <tbody id="dashTbody"><tr><td colspan="11" style="color:var(--muted)">Veri yükleniyor…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="view-list">
+        <h2>Varlık Listesi</h2>
+        <p class="hint">Arama / sıralama / sayfalama.</p>
+
+        <div class="row">
+          <div class="field"><label>Arama (id / şebeke unsuru)</label><input id="q" placeholder="örn: 155, X, yatırım..." /></div>
+          <div class="field" style="min-width:200px"><label>Sıralama</label>
+            <select id="sort">
+              <option value="score_desc" selected>Skor (yüksek → düşük)</option>
+              <option value="cost_asc">Maliyet (düşük → yüksek)</option>
+              <option value="saidi_asc">SAIDI (düşük → yüksek)</option>
+              <option value="saifi_asc">SAIFI (düşük → yüksek)</option>
+              <option value="id_asc">ID (artan)</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:160px"><label>Sayfa boyutu</label>
+            <select id="pageSize"><option>25</option><option>50</option><option selected>100</option></select>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Şebeke Unsuru</th><th>Karar</th><th>Grup</th><th>SAIDI</th><th>SAIFI</th><th>Maliyet</th><th>Kritik</th><th>Skor</th><th>Detay</th>
+              </tr>
+            </thead>
+            <tbody id="listTbody"><tr><td colspan="11" style="color:var(--muted)">Veri yükleniyor…</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="row" style="justify-content:space-between;margin-top:10px">
+          <div id="pageInfo" style="color:var(--muted)">—</div>
+          <div class="row"><button class="btn" id="prev">‹</button><button class="btn" id="next">›</button></div>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="view-profile">
+        <h2>Varlık Profili</h2>
+        <p class="hint">Seçilen varlığın özet bilgisi.</p>
+
+        <div class="tableWrap"><table><tbody id="profileBody"><tr><td style="color:var(--muted)">Henüz varlık seçilmedi.</td></tr></tbody></table></div>
+        <div style="height:12px"></div>
+        <button class="btn" id="backToList">Listeye geri</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const EXPECTED_TOTAL = 2548;
+  const $ = (id) => document.getElementById(id);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  let ASSETS = [];
+  let SCORES = [];
+  let SELECTED = null;
+
+  const W_SAIDI = 0.25, W_SAIFI = 0.25, W_COST = 0.10, W_HEALTH = 0.40;
+
+  function toNum(x){
+    if (x === null || x === undefined) return 0;
+    if (typeof x === "number") return x;
+    const s = String(x).trim().replace(",", ".");
+    const v = Number(s);
+    return Number.isFinite(v) ? v : 0;
+  }
+  function minmax(values, invert=false){
+    if (!values.length) return [];
+    let vmin = Math.min(...values);
+    let vmax = Math.max(...values);
+    if (vmax === vmin) return values.map(_=>0);
+    let out = values.map(v => (v - vmin)/(vmax - vmin));
+    if (invert) out = out.map(z => 1 - z);
+    return out;
+  }
+  function computeScores(items){
+    const saidi = items.map(a=>toNum(a.saidi));
+    const saifi = items.map(a=>toNum(a.saifi));
+    const cost  = items.map(a=>toNum(a.maliyet));
+    const hi    = items.map(a=>toNum(a.hi||0));
+    const n1 = minmax(saidi, true);
+    const n2 = minmax(saifi, true);
+    const n3 = minmax(cost,  true);
+    const n4 = minmax(hi,    false);
+    return items.map((_,i)=> (W_SAIDI*n1[i] + W_SAIFI*n2[i] + W_COST*n3[i] + W_HEALTH*n4[i]));
+  }
+
+  function kritLabel(a){
+    const k = Number(a.kritik||0) === 1;
+    return k ? `<span class="tag bad">kritik</span>` : `<span class="tag">kritik değil</span>`;
+  }
+  function opLabel(a){
+    const raw = (a.karar ?? a.operasyon ?? "").toString();
+    const low = raw.toLowerCase();
+    if (low.includes("yat")) return "Yatırım";
+    if (low.includes("bak")) return "Bakım";
+    return raw || "—";
+  }
+
+  function showView(name){
+    ["dashboard","list","profile"].forEach(v=>{
+      $("view-"+v).classList.toggle("hidden", v !== name);
+    });
+    $$(".navbtn").forEach(b=>b.classList.toggle("active", b.dataset.view===name));
+  }
+
+  function setStatus(ok, text){
+    // tamamen boş bırak
+  }
+
+  function refreshCounters(){
+    $("totalExpected").textContent = EXPECTED_TOTAL;
+    $("cntAllMenu").textContent = EXPECTED_TOTAL;
+    $("cntListMenu").textContent = EXPECTED_TOTAL;
+
+    $("totalLoaded").textContent = ASSETS.length;
+    $("kritikCount").textContent = ASSETS.filter(a=>Number(a.kritik||0)===1).length;
+
+    const avg = SCORES.length ? (SCORES.reduce((a,b)=>a+b,0)/SCORES.length) : 0;
+    $("avgScore").textContent = avg.toFixed(6);
+
+    $("cntSelectedMenu").textContent = SELECTED ? String(SELECTED.id) : "—";
+  }
+
+  function renderDashboardTable(){
+    const topN = Number($("dashTopN").value);
+    const sort = $("dashSort").value;
+
+    const rows = ASSETS.map((a,idx)=>({a, score:SCORES[idx]}));
+    const cmp = {
+      score_desc:(x,y)=>y.score-x.score,
+      cost_asc:(x,y)=>toNum(x.a.maliyet)-toNum(y.a.maliyet),
+      saidi_asc:(x,y)=>toNum(x.a.saidi)-toNum(y.a.saidi),
+      saifi_asc:(x,y)=>toNum(x.a.saifi)-toNum(y.a.saifi),
+    }[sort] || ((x,y)=>y.score-x.score);
+
+    rows.sort(cmp);
+    const take = rows.slice(0, topN);
+
+    const tbody = $("dashTbody");
+    tbody.innerHTML = "";
+    take.forEach((r,i)=>{
+      const a = r.a;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td>${a.id ?? "—"}</td>
+        <td>${a.sebek_unsuru ?? "X"}</td>
+        <td>${opLabel(a)}</td>
+        <td>${a.grup ?? "X"}</td>
+        <td>${toNum(a.saidi).toFixed(5)}</td>
+        <td>${toNum(a.saifi).toFixed(5)}</td>
+        <td>${toNum(a.maliyet).toFixed(0)}</td>
+        <td>${kritLabel(a)}</td>
+        <td><b>${r.score.toFixed(4)}</b></td>
+        <td><button class="linkbtn" data-id="${a.id}">Detay</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("button[data-id]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        selectById(Number(btn.dataset.id));
+        showView("profile");
+      });
+    });
+  }
+
+  let page = 1;
+  function filteredRows(){
+    const q = $("q").value.trim().toLowerCase();
+    const sort = $("sort").value;
+    const rows = ASSETS.map((a,idx)=>({a, score:SCORES[idx]}));
+
+    const out = q ? rows.filter(r=>{
+      const a = r.a;
+      return String(a.id).includes(q)
+        || String(a.sebek_unsuru||"").toLowerCase().includes(q)
+        || String((a.karar ?? a.operasyon) || "").toLowerCase().includes(q);
+    }) : rows;
+
+    const cmp = {
+      score_desc:(x,y)=>y.score-x.score,
+      cost_asc:(x,y)=>toNum(x.a.maliyet)-toNum(y.a.maliyet),
+      saidi_asc:(x,y)=>toNum(x.a.saidi)-toNum(y.a.saidi),
+      saifi_asc:(x,y)=>toNum(x.a.saifi)-toNum(y.a.saifi),
+      id_asc:(x,y)=>toNum(x.a.id)-toNum(y.a.id),
+    }[sort] || ((x,y)=>y.score-x.score);
+
+    out.sort(cmp);
+    return out;
+  }
+
+  function renderList(){
+    const rows = filteredRows();
+    const size = Number($("pageSize").value);
+    const pages = Math.max(1, Math.ceil(rows.length / size));
+    page = Math.min(Math.max(1, page), pages);
+
+    const slice = rows.slice((page-1)*size, page*size);
+    const tbody = $("listTbody");
+    tbody.innerHTML = "";
+
+    slice.forEach(r=>{
+      const a = r.a;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${a.id ?? "—"}</td>
+        <td>${a.sebek_unsuru ?? "X"}</td>
+        <td>${opLabel(a)}</td>
+        <td>${a.grup ?? "X"}</td>
+        <td>${toNum(a.saidi).toFixed(5)}</td>
+        <td>${toNum(a.saifi).toFixed(5)}</td>
+        <td>${toNum(a.maliyet).toFixed(0)}</td>
+        <td>${kritLabel(a)}</td>
+        <td><b>${r.score.toFixed(4)}</b></td>
+        <td><button class="linkbtn" data-id="${a.id}">Detay</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("button[data-id]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        selectById(Number(btn.dataset.id));
+        showView("profile");
+      });
+    });
+
+    $("pageInfo").textContent = `Sayfa ${page}/${pages} • Gösterilen: ${slice.length} • Filtrelenen: ${rows.length}`;
+  }
+
+  function selectById(id){
+    const idx = ASSETS.findIndex(a=>Number(a.id)===Number(id));
+    if (idx < 0) return;
+    SELECTED = ASSETS[idx];
+
+    $("selId").textContent = String(SELECTED.id);
+    $("selScore").textContent = SCORES[idx].toFixed(4);
+    $("selCost").textContent = toNum(SELECTED.maliyet).toFixed(0);
+    $("selKritik").textContent = Number(SELECTED.kritik||0)===1 ? "kritik" : "kritik değil";
+
+    renderProfile();
+    refreshCounters();
+  }
+
+  function renderProfile(){
+    const body = $("profileBody");
+    if (!SELECTED){
+      body.innerHTML = `<tr><td style="color:var(--muted)">Henüz varlık seçilmedi.</td></tr>`;
+      return;
+    }
+    const a = SELECTED;
+    const idx = ASSETS.findIndex(x=>Number(x.id)===Number(a.id));
+    const score = idx>=0 ? SCORES[idx] : 0;
+
+    body.innerHTML = `
+      <tr><th style="width:220px">ID</th><td><b>${a.id}</b></td></tr>
+      <tr><th>Şebeke Unsuru</th><td>${a.sebek_unsuru ?? "X"}</td></tr>
+      <tr><th>SAIDI</th><td>${toNum(a.saidi).toFixed(6)}</td></tr>
+      <tr><th>SAIFI</th><td>${toNum(a.saifi).toFixed(6)}</td></tr>
+      <tr><th>Maliyet</th><td>${toNum(a.maliyet).toFixed(0)}</td></tr>
+      <tr><th>Kritik</th><td>${Number(a.kritik||0)===1 ? '<span class="tag bad">kritik</span>' : '<span class="tag">kritik değil</span>'}</td></tr>
+      <tr><th>Skor (AHP)</th><td><b>${score.toFixed(6)}</b></td></tr>
+    `;
+  }
+
+  async function runOptimize(){
+    const budget = Number($("budgetInput").value || 60);
+    const maxCount = Number($("maxCountInput").value || 20);
+    $("optTag").textContent = "çalışıyor";
+
+    try{
+      const r = await fetch("/api/optimize", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({budget, max_count:maxCount})
+      });
+      const j = await r.json();
+
+      if (!j.ok){
+        $("optTag").textContent = "hata";
+        alert(j.error || "Optimizasyon hatası");
+        return;
+      }
+
+      $("optTag").textContent = "hazır";
+      if (j.selected && j.selected.length){
+        selectById(j.selected[0].id); // en iyi seçileni otomatik aç
+      }
+      console.log("opt summary:", j.summary);
+    }catch(e){
+      $("optTag").textContent = "hata";
+      alert("Optimizasyon çalışmadı. Terminalde app.py loglarına bak.");
+    }
+  }
+
+  async function loadData(){
+    try{
+      const r = await fetch("/api/assets");
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "API hata");
+
+      ASSETS = j.items || [];
+      SCORES = computeScores(ASSETS);
+
+      $("optTag").textContent = "hazır değil";
+
+      refreshCounters();
+      renderDashboardTable();
+      renderList();
+    }catch(e){
+      console.error(e);
+      setStatus(false, "Durum: hata");
+      $("dashTbody").innerHTML = `<tr><td colspan="11" style="color:var(--muted)">Veri yüklenemedi. Önce assets.json üret, sonra app.py çalıştır.</td></tr>`;
+      $("listTbody").innerHTML = `<tr><td colspan="11" style="color:var(--muted)">Veri yüklenemedi.</td></tr>`;
+    }
+  }
+
+  $$(".navbtn").forEach(b=> b.addEventListener("click", ()=>showView(b.dataset.view)));
+  $("btnReload").addEventListener("click", loadData);
+  $("btnOptimize").addEventListener("click", runOptimize);
+  $("btnOptimize2").addEventListener("click", runOptimize);
+
+  $("dashTopN").addEventListener("change", renderDashboardTable);
+  $("dashSort").addEventListener("change", renderDashboardTable);
+
+  $("q").addEventListener("input", ()=>{page=1; renderList();});
+  $("sort").addEventListener("change", ()=>{page=1; renderList();});
+  $("pageSize").addEventListener("change", ()=>{page=1; renderList();});
+  $("prev").addEventListener("click", ()=>{page--; renderList();});
+  $("next").addEventListener("click", ()=>{page++; renderList();});
+  $("backToList").addEventListener("click", ()=> showView("list"));
+
+  loadData();
+</script>
+</body>
+</html>
